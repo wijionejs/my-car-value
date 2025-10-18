@@ -28,6 +28,7 @@ export class UsersService {
   }
 
   findOne(id: number): Promise<User | null> {
+    if (!id) return Promise.resolve(null);
     return this.userRepository.findOneBy({ id });
   }
 

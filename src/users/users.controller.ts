@@ -9,6 +9,7 @@ import {
   Patch,
   Post,
   Query,
+  Session,
 } from '@nestjs/common';
 import { CreateUserDto } from './dtos/create-user.dto';
 import { User } from './user.entity';
@@ -16,15 +17,46 @@ import { UsersService } from './users.service';
 import { UpdateUserDto } from './dtos/update-user.dto';
 import { Serialize } from '../interceptors/serialize.interceptor';
 import { UserDto } from './dtos/user.dto';
+import { AuthService } from './auth.service';
+import { CurrentUser } from './decorators/current-user.decorator';
+import type { ISession } from './interfaces/session.interface';
 
 @Serialize(UserDto)
 @Controller('auth')
 export class UsersController {
-  constructor(private usersService: UsersService) {}
+  constructor(
+    private usersService: UsersService,
+    private authService: AuthService,
+  ) {}
+
+  @Get('who-am-i')
+  whoAmI(@CurrentUser() user: User | null): User | null {
+    return user;
+  }
 
   @Post('sign-up')
-  createUser(@Body() body: CreateUserDto): Promise<User> {
-    return this.usersService.create(body.email, body.password);
+  async createUser(
+    @Body() body: CreateUserDto,
+    @Session() session: ISession,
+  ): Promise<User> {
+    const user = await this.authService.signup(body.email, body.password);
+    session.userId = user.id;
+    return user;
+  }
+
+  @Post('sign-in')
+  async signIn(
+    @Body() body: CreateUserDto,
+    @Session() session: ISession,
+  ): Promise<User> {
+    const user = await this.authService.signin(body.email, body.password);
+    session.userId = user.id;
+    return user;
+  }
+
+  @Post('sign-out')
+  signOut(@Session() session: ISession): void {
+    session.userId = null;
   }
 
   @Get(':id')
