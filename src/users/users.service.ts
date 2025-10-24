@@ -9,7 +9,11 @@ export class UsersService {
     @InjectRepository(User) private userRepository: Repository<User>,
   ) {}
 
-  async create(email: string, password: string): Promise<User> {
+  async create(
+    email: string,
+    password: string,
+    admin: boolean = false,
+  ): Promise<User> {
     const userExists = await this.userRepository.findOneBy({
       email,
     });
@@ -18,9 +22,15 @@ export class UsersService {
       throw new Error(`User with email ${email} already exists.`);
     }
 
-    const newUser = this.userRepository.create({ email, password });
+    const newUser = this.userRepository.create({ email, password, admin });
 
     return this.userRepository.save(newUser);
+  }
+
+  async isTableEmpty(): Promise<boolean> {
+    const user = await this.userRepository.find({ take: 1 });
+
+    return !user[0];
   }
 
   find(email: string): Promise<User[]> {

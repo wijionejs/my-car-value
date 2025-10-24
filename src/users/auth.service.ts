@@ -17,10 +17,12 @@ export class AuthService {
       throw new Error(`User with ${email} already exists`);
     }
 
+    const admin = await this.userService.isTableEmpty();
+
     const salt = randomBytes(8).toString('hex');
     const hash = (await scrypt(password, salt, 32)) as Buffer;
     const hashedPassword = `${salt}.${hash.toString('hex')}`;
-    const user = await this.userService.create(email, hashedPassword);
+    const user = await this.userService.create(email, hashedPassword, admin);
 
     return user;
   }

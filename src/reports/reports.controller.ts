@@ -1,4 +1,34 @@
-import { Controller } from '@nestjs/common';
+import { Body, Controller, ParseIntPipe, UseGuards } from '@nestjs/common';
+import { Post, Patch, Param } from '@nestjs/common';
+import { CreateReportDto } from './dtos/create-report.dto';
+import { ReportsService } from './reports.service';
+import { AuthGuard } from '../guards/auth.guard';
+import { Report } from './report.entity';
+import { CurrentUser } from '../users/decorators/current-user.decorator';
+import { User } from '../users/user.entity';
+import { Serialize } from '../interceptors/serialize.interceptor';
+import { ReportDto } from './dtos/report.dto';
+import { UpdateReportDto } from './dtos/update-report.dto';
 
 @Controller('reports')
-export class ReportsController {}
+export class ReportsController {
+  constructor(private reportsService: ReportsService) {}
+
+  @Serialize(ReportDto)
+  @UseGuards(AuthGuard)
+  @Post()
+  createReport(
+    @Body() body: CreateReportDto,
+    @CurrentUser() user: User,
+  ): Promise<Report> {
+    return this.reportsService.create(body, user);
+  }
+
+  @Patch(':id')
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() { approved }: UpdateReportDto,
+  ): Promise<void> {
+    return this.reportsService.update(id, { approved });
+  }
+}
