@@ -31,4 +31,24 @@ describe('Authentication system (e2e)', () => {
         expect(email).toEqual(email);
       });
   });
+
+  it('sings up as a new user and then correctly gets data', async () => {
+    const email = 'test@gmail.com';
+    const res = await request(app.getHttpServer())
+      .post('/auth/sign-up')
+      .send({
+        email: email,
+        password: 'password',
+      })
+      .expect(201);
+
+    const cookie = res.get('Set-Cookie') as unknown as string;
+
+    const { body } = (await request(app.getHttpServer())
+      .get('/auth/who-am-i')
+      .set('Cookie', cookie)
+      .expect(200)) as { body: { email?: string } };
+
+    expect(body.email).toEqual(email);
+  });
 });
