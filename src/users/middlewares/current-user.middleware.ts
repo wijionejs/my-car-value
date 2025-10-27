@@ -3,7 +3,7 @@ import { Request, Response, NextFunction } from 'express';
 import { UsersService } from '../users.service';
 import { AppRequest } from '../../types';
 
-Injectable();
+@Injectable()
 export class CurrentUserMiddleware implements NestMiddleware {
   constructor(private usersService: UsersService) {}
 
